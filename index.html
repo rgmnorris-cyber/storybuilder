@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Story Builder ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px 0 40px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 680px;
+            padding: 0 20px;
+            margin: 0 auto;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeSlideIn 0.35s ease;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 36px 32px 32px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+            position: relative;
+        }
+
+        /* Progress bar */
+        .progress {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .progress-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.35);
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: white;
+            transform: scale(1.35);
+        }
+
+        .progress-dot.done {
+            background: #F9CA24;
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(2.2em, 7vw, 3em);
+            color: #2d3436;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(1.6em, 5vw, 2.1em);
+            color: #2d3436;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #636e72;
+            font-size: 1.1em;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .step-label {
+            text-align: center;
+            font-size: 0.82em;
+            font-weight: 800;
+            color: #b2bec3;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            margin-bottom: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px 28px;
+            border: none;
+            border-radius: 22px;
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(1.2em, 4vw, 1.45em);
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 8px 22px rgba(102,126,234,0.45);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(102,126,234,0.55); }
+
+        .btn-secondary {
+            background: #f0f3ff;
+            color: #667eea;
+            box-shadow: none;
+            font-size: 1.1em;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            box-shadow: 0 8px 22px rgba(17,153,142,0.38);
+            margin-top: 18px;
+        }
+        .btn-success:hover { transform: translateY(-2px); }
+
+        .btn-read {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            box-shadow: 0 8px 22px rgba(240,147,251,0.38);
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom: 20px; }
+
+        .input-label {
+            font-size: 1.05em;
+            font-weight: 800;
+            color: #2d3436;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 15px 18px;
+            border: 3px solid #e8ecf0;
+            border-radius: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: border-color 0.2s;
+            outline: none;
+            color: #2d3436;
+            background: #fafbff;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        textarea:focus {
+            border-color: #667eea;
+            background: white;
+        }
+
+        textarea {
+            resize: none;
+            min-height: 88px;
+            line-height: 1.5;
+        }
+
+        /* Character / Setting Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .card { padding: 28px 20px 24px; }
+        }
+
+        .grid-item {
+            background: #f8f9ff;
+            border: 3px solid #e8eaf6;
+            border-radius: 20px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+        }
+
+        .grid-item:hover  { border-color: #667eea; transform: translateY(-3px); }
+        .grid-item:active { transform: scale(0.95); }
+
+        .grid-item.selected {
+            border-color: #667eea;
+            background: #eef0ff;
+            transform: scale(1.06);
+            box-shadow: 0 6px 16px rgba(102,126,234,0.28);
+        }
+
+        .grid-item .emoji { font-size: 2em; display: block; margin-bottom: 5px; }
+        .grid-item .label { font-size: 0.75em; font-weight: 800; color: #636e72; line-height: 1.2; }
+
+        /* Welcome */
+        .big-emoji {
+            font-size: 5em;
+            text-align: center;
+            display: block;
+            margin-bottom: 12px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-14px); }
+        }
+
+        /* Settings gear */
+        .settings-btn {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            background: none;
+            border: none;
+            font-size: 1.45em;
+            cursor: pointer;
+            opacity: 0.35;
+            transition: opacity 0.2s, transform 0.2s;
+            padding: 4px;
+        }
+        .settings-btn:hover { opacity: 0.9; transform: rotate(30deg); }
+
+        /* Setup tip box */
+        .tip-box {
+            background: #fff8e1;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 0.92em;
+            color: #b7770d;
+            margin-bottom: 20px;
+            line-height: 1.55;
+            border-left: 4px solid #F9CA24;
+        }
+
+        .tip-box a { color: #b7770d; font-weight: 800; }
+
+        /* Hero recap pill */
+        .recap-pill {
+            display: inline-block;
+            background: linear-gradient(135deg, #f0f3ff, #e8eaff);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 0.9em;
+            font-weight: 800;
+            color: #764ba2;
+            margin: 0 auto 22px;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Loading */
+        .loading-wrap { text-align: center; padding: 20px 0; }
+
+        .loading-emoji {
+            font-size: 4.5em;
+            display: block;
+            margin-bottom: 20px;
+            animation: pulse-spin 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-spin {
+            0%   { transform: scale(1) rotate(0deg); }
+            50%  { transform: scale(1.25) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        .loading-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.7em;
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+
+        .loading-sub {
+            color: #b2bec3;
+            font-size: 1em;
+            font-weight: 700;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.6s steps(4, end) infinite;
+        }
+        @keyframes dots {
+            0%,20%  { content: '.'; }
+            40%     { content: '..'; }
+            60%     { content: '...'; }
+            80%,100%{ content: ''; }
+        }
+
+        /* Story screen */
+        .story-header {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(1.5em, 5vw, 1.9em);
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 18px;
+            line-height: 1.2;
+        }
+
+        .story-scroll {
+            background: #fafafe;
+            border: 2px solid #ede9fa;
+            border-radius: 22px;
+            padding: 22px 24px;
+            max-height: 48vh;
+            overflow-y: auto;
+            margin-bottom: 22px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .story-scroll p {
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: #2d3436;
+            margin-bottom: 14px;
+        }
+
+        .story-scroll p:last-child { margin-bottom: 0; }
+
+        /* Error state */
+        .error-box {
+            background: #fff0f0;
+            border: 2px solid #ffcdd2;
+            border-radius: 16px;
+            padding: 16px 18px;
+            color: #c62828;
+            font-size: 0.95em;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Confetti */
+        .confetti-piece {
+            position: fixed;
+            top: -30px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0%   { transform: translateY(-30px) rotate(0deg);   opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Progress dots -->
+    <div class="progress" id="progress" style="display:none">
+        <div class="progress-dot" id="dot1"></div>
+        <div class="progress-dot" id="dot2"></div>
+        <div class="progress-dot" id="dot3"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: API Key Setup
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-setup">
+        <h2>👋 Quick setup!</h2>
+        <div class="tip-box">
+            🔑 This app uses a free <strong>Google Gemini API key</strong> to write stories.<br>
+            A grown-up can get one free at <strong>aistudio.google.com</strong> — click "Get API key", copy it, and paste it below. It only needs to be entered once!
+        </div>
+        <div class="input-group">
+            <label class="input-label">Paste the API key here:</label>
+            <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="error-box" id="setup-error"></div>
+        <button class="btn btn-primary" onclick="saveApiKey()">Save &amp; Start! 🚀</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Welcome
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-welcome">
+        <button class="settings-btn" onclick="showSetup()" title="Change API key">⚙️</button>
+        <span class="big-emoji">📖</span>
+        <h1>Story Builder!</h1>
+        <p class="subtitle">Create your very own magical adventure — pick a hero, choose a world, and bring the story to life! ✨</p>
+        <button class="btn btn-primary" onclick="goTo('hero')">Let's go! 🌟</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Hero
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-hero">
+        <div class="step-label">Step 1 of 3</div>
+        <h2>Who is your hero? 🦸</h2>
+        <div class="input-group">
+            <label class="input-label">Give them a name:</label>
+            <input type="text" id="hero-name" placeholder="e.g. Zara, Max, Benny…" maxlength="30" autocorrect="off">
+        </div>
+        <label class="input-label" style="margin-bottom: 11px;">What kind of hero are they?</label>
+        <div class="grid" id="character-grid"></div>
+        <button class="btn btn-primary" onclick="goTo('setting')">Next ➡️</button>
+        <button class="btn btn-secondary" onclick="goTo('welcome')">← Back</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Setting
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-setting">
+        <div class="step-label">Step 2 of 3</div>
+        <h2>Where does the adventure happen? 🗺️</h2>
+        <div class="grid" id="setting-grid"></div>
+        <button class="btn btn-primary" onclick="goTo('plot')">Next ➡️</button>
+        <button class="btn btn-secondary" onclick="goTo('hero')">← Back</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Plot
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-plot">
+        <div class="step-label">Step 3 of 3</div>
+        <h2>What happens? 🎭</h2>
+        <div class="recap-pill" id="recap"></div>
+
+        <div class="input-group">
+            <label class="input-label">🌅 What does your hero want to do?</label>
+            <textarea id="plot1" placeholder="e.g. find a hidden treasure in a secret cave…"></textarea>
+        </div>
+        <div class="input-group">
+            <label class="input-label">😱 Oh no! What problem happens?</label>
+            <textarea id="plot2" placeholder="e.g. a giant monster blocks the way…"></textarea>
+        </div>
+        <div class="input-group">
+            <label class="input-label">🎉 How does the hero save the day?</label>
+            <textarea id="plot3" placeholder="e.g. they use their magic powers to…"></textarea>
+        </div>
+        <button class="btn btn-success" onclick="generateStory()">✨ Write my story!</button>
+        <button class="btn btn-secondary" onclick="goTo('setting')">← Back</button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Loading
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-loading">
+        <div class="loading-wrap">
+            <span class="loading-emoji">🌟</span>
+            <p class="loading-title">Writing your story<span class="loading-dots"></span></p>
+            <p class="loading-sub">The magic is happening!</p>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCREEN: Story
+    ══════════════════════════════════════ -->
+    <div class="screen card" id="screen-story">
+        <div class="story-header" id="story-title"></div>
+        <div class="story-scroll" id="story-text"></div>
+        <button class="btn btn-read" id="read-btn" onclick="toggleReadAloud()">🔊 Read it to me!</button>
+        <button class="btn btn-primary" onclick="goTo('hero')" style="margin-top: 12px;">🔄 Build another story!</button>
+        <button class="btn btn-secondary" onclick="goTo('plot')">✏️ Change the story</button>
+    </div>
+
+</div><!-- /.app -->
+
+<script>
+// ─── Data ───────────────────────────────────────────────────────────────────
+
+const CHARACTERS = [
+    { emoji: '🦸', name: 'Superhero' },
+    { emoji: '🧙', name: 'Wizard'    },
+    { emoji: '🤖', name: 'Robot'     },
+    { emoji: '🦊', name: 'Fox'       },
+    { emoji: '👸', name: 'Princess'  },
+    { emoji: '🧑‍🚀', name: 'Explorer' },
+    { emoji: '🐉', name: 'Dragon'    },
+    { emoji: '🧝', name: 'Elf'       },
+];
+
+const SETTINGS = [
+    { emoji: '🌲', name: 'Enchanted Forest' },
+    { emoji: '🚀', name: 'Outer Space'      },
+    { emoji: '🏰', name: 'Magic Castle'     },
+    { emoji: '🌊', name: 'Under the Sea'    },
+    { emoji: '🌋', name: 'Volcano Island'   },
+    { emoji: '🏙️', name: 'Big City'         },
+    { emoji: '🍄', name: 'Mushroom Land'    },
+    { emoji: '🌈', name: 'Rainbow Kingdom'  },
+];
+
+// ─── State ──────────────────────────────────────────────────────────────────
+
+const state = {
+    apiKey:    localStorage.getItem('sb_api_key') || '',
+    heroName:  '',
+    heroType:  '',
+    heroEmoji: '',
+    setting:   '',
+    settingEmoji: '',
+    story:     '',
+    speaking:  false,
+};
+
+// ─── Grids ──────────────────────────────────────────────────────────────────
+
+function buildGrid(containerId, items, onSelect, stateKey) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'grid-item';
+        el.innerHTML = `<span class="emoji">${item.emoji}</span><span class="label">${item.name}</span>`;
+        el.addEventListener('click', () => {
+            container.querySelectorAll('.grid-item').forEach(i => i.classList.remove('selected'));
+            el.classList.add('selected');
+            onSelect(item);
+        });
+        // Restore selected state if already chosen
+        if (state[stateKey] === item.name) el.classList.add('selected');
+        container.appendChild(el);
+    });
+}
+
+// ─── Navigation ─────────────────────────────────────────────────────────────
+
+function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Progress dots
+    const progress = document.getElementById('progress');
+    const stepMap  = { hero: 1, setting: 2, plot: 3 };
+    const step     = stepMap[name];
+    if (step) {
+        progress.style.display = 'flex';
+        ['dot1','dot2','dot3'].forEach((id, i) => {
+            const dot = document.getElementById(id);
+            dot.className = 'progress-dot';
+            if (i + 1 < step)      dot.classList.add('done');
+            else if (i + 1 === step) dot.classList.add('active');
+        });
+    } else {
+        progress.style.display = 'none';
+    }
+}
+
+function goTo(step) {
+    // Stop any ongoing speech
+    if (state.speaking) stopSpeech();
+
+    // Validation
+    if (step === 'setting') {
+        const name = document.getElementById('hero-name').value.trim();
+        if (!name)          { shake('hero-name');      alert('Give your hero a name first! 😊'); return; }
+        if (!state.heroType){ shake('character-grid'); alert('Pick a type of hero! 🦸');         return; }
+        state.heroName = name;
+    }
+
+    if (step === 'plot') {
+        if (!state.setting) { shake('setting-grid'); alert('Pick a setting for the adventure! 🗺️'); return; }
+        document.getElementById('recap').textContent =
+            `${state.heroEmoji} ${state.heroName} the ${state.heroType}  •  ${state.settingEmoji} ${state.setting}`;
+    }
+
+    if (step === 'hero') {
+        // Reset story when going back to hero
+        state.story = '';
+    }
+
+    showScreen(step);
+}
+
+// ─── Setup ──────────────────────────────────────────────────────────────────
+
+function saveApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    const errEl = document.getElementById('setup-error');
+    errEl.style.display = 'none';
+
+    if (!key) {
+        showError(errEl, 'Please paste your API key first.');
+        return;
+    }
+    if (!key.startsWith('AIza')) {
+        showError(errEl, 'That doesn\'t look right — a Google API key should start with "AIza".');
+        return;
+    }
+    state.apiKey = key;
+    localStorage.setItem('sb_api_key', key);
+    showScreen('welcome');
+}
+
+function showSetup() {
+    document.getElementById('api-key-input').value = state.apiKey;
+    document.getElementById('setup-error').style.display = 'none';
+    showScreen('setup');
+}
+
+// ─── Story Generation ────────────────────────────────────────────────────────
+
+async function generateStory() {
+    const plot1 = document.getElementById('plot1').value.trim();
+    const plot2 = document.getElementById('plot2').value.trim();
+    const plot3 = document.getElementById('plot3').value.trim();
+
+    if (!plot1) { shake('plot1'); alert('What does your hero want to do? ✏️'); return; }
+    if (!plot2) { shake('plot2'); alert('What\'s the big problem? 😱');         return; }
+    if (!plot3) { shake('plot3'); alert('How do they save the day? 🎉');        return; }
+
+    showScreen('loading');
+
+    try {
+        const systemPrompt = `You are a brilliant children's story writer.
+Write a fun, exciting adventure story for a 7-year-old.
+Use exactly 4 short paragraphs, each 2–3 sentences long.
+Use simple, vivid, playful words. Be dramatic and exciting!
+Always give the story a happy ending.
+Do NOT include a title — just write the story paragraphs.`;
+
+        const userPrompt = `Write a story using these ingredients:
+
+Hero: ${state.heroName} the ${state.heroType}
+Setting: ${state.setting}
+What they want to do: ${plot1}
+The problem they face: ${plot2}
+How they save the day: ${plot3}
+
+Write 4 exciting paragraphs for a 7-year-old reader!`;
+
+        const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    contents: [{ parts: [{ text: userPrompt }] }],
+                    generationConfig: { temperature: 0.95, maxOutputTokens: 900 },
+                }),
+            }
+        );
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        state.story = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!state.story) throw new Error('No story returned — please try again.');
+        displayStory();
+
+    } catch (err) {
+        showScreen('plot');
+        alert(`Oops, something went wrong! 😬\n\n${err.message}\n\nCheck your API key in ⚙️ Settings.`);
+    }
+}
+
+function displayStory() {
+    document.getElementById('story-title').textContent =
+        `${state.heroEmoji} ${state.heroName}'s Big Adventure! ${state.settingEmoji}`;
+
+    const paragraphs = state.story
+        .split(/\n\n+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+
+    document.getElementById('story-text').innerHTML =
+        paragraphs.map(p => `<p>${p}</p>`).join('');
+
+    document.getElementById('read-btn').textContent = '🔊 Read it to me!';
+    state.speaking = false;
+
+    showScreen('story');
+    launchConfetti();
+}
+
+// ─── Read Aloud ──────────────────────────────────────────────────────────────
+
+function toggleReadAloud() {
+    if (state.speaking) {
+        stopSpeech();
+    } else {
+        startSpeech();
+    }
+}
+
+function startSpeech() {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(state.story);
+    utt.rate  = 0.88;
+    utt.pitch = 1.1;
+    utt.onstart = () => {
+        state.speaking = true;
+        document.getElementById('read-btn').textContent = '⏹️ Stop reading';
+    };
+    utt.onend = utt.onerror = () => {
+        state.speaking = false;
+        document.getElementById('read-btn').textContent = '🔊 Read it to me!';
+    };
+    window.speechSynthesis.speak(utt);
+}
+
+function stopSpeech() {
+    window.speechSynthesis.cancel();
+    state.speaking = false;
+    document.getElementById('read-btn').textContent = '🔊 Read it to me!';
+}
+
+// ─── Confetti 🎉 ─────────────────────────────────────────────────────────────
+
+function launchConfetti() {
+    const colors  = ['#FF6B6B','#F9CA24','#6C5CE7','#00B894','#FD79A8','#74B9FF','#FDCB6E'];
+    const emojis  = ['⭐','🌟','✨','🎉','🎊','💫','🎈'];
+    const total   = 50;
+
+    for (let i = 0; i < total; i++) {
+        setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+
+            if (Math.random() > 0.45) {
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.fontSize = (1.2 + Math.random()) + 'em';
+                el.style.background = 'none';
+            } else {
+                el.style.width    = (10 + Math.random() * 8) + 'px';
+                el.style.height   = (10 + Math.random() * 8) + 'px';
+                el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+            }
+
+            el.style.left = (Math.random() * 100) + 'vw';
+            el.style.animationDuration  = (2 + Math.random() * 2.5) + 's';
+            el.style.animationDelay     = (Math.random() * 0.8) + 's';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 5500);
+        }, i * 55);
+    }
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function shake(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.animation = 'none';
+    el.offsetHeight; // reflow
+    el.style.animation = 'shake 0.4s ease';
+    setTimeout(() => el.style.animation = '', 500);
+}
+
+function showError(el, msg) {
+    el.textContent = msg;
+    el.style.display = 'block';
+}
+
+// Shake keyframes
+const style = document.createElement('style');
+style.textContent = `@keyframes shake {
+    0%,100%{ transform: translateX(0); }
+    20%    { transform: translateX(-6px); }
+    40%    { transform: translateX(6px); }
+    60%    { transform: translateX(-4px); }
+    80%    { transform: translateX(4px); }
+}`;
+document.head.appendChild(style);
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+
+buildGrid('character-grid', CHARACTERS, item => {
+    state.heroType  = item.name;
+    state.heroEmoji = item.emoji;
+}, 'heroType');
+
+buildGrid('setting-grid', SETTINGS, item => {
+    state.setting      = item.name;
+    state.settingEmoji = item.emoji;
+}, 'setting');
+
+showScreen(state.apiKey ? 'welcome' : 'setup');
+</script>
+</body>
+</html>
